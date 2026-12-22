@@ -1,0 +1,1 @@
+# QKPI-Studio---Qlik-Sense-Extension
