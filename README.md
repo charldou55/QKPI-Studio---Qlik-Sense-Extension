@@ -1,47 +1,64 @@
 # QKPI Studio
 
-Version 3.3.3
+**Build richer KPI dashboards in Qlik Sense with one integrated KPI Manager.**
 
-Independent visualization extension for Qlik Sense Enterprise on Windows.
-Independent source and documentation are provided under the MIT License.
-Embedded Lucide icons and Noto Sans Hebrew fonts retain their respective
-third-party notices.
+MIT licensed · v3.3.3 · English & Hebrew (RTL) · Offline icon library
 
-## Download
+QKPI Studio is an independent, open-source visualization extension for Qlik Sense Enterprise on Windows. It helps developers build compact, consistent, responsive KPI cards without having to configure a separate chart for every metric.
 
-[QKPI Studio 3.3.3 — installable QMC ZIP](dist/QKPI_Studio_3.3.3_QMC.zip)
+[Download the installable QMC ZIP](dist/QKPI_Studio_3.3.3_QMC.zip) · [View license](LICENSE)
 
-## Features
-- Responsive KPI cards with up to 12 measures and two dimensions.
-- Centralized KPI Manager: draft, review, undo/redo, save.
-- Master-item and existing-object import, secondary values, targets and
-  progress indicators, tooltips, conditional presentation and local filters.
-- Local searchable icon library, Hebrew RTL and English interfaces.
-- No remote CDN assets are required.
+![QKPI Studio dashboard showing fictional sales KPIs and regional targets](docs/screenshots/dashboard.png)
 
-## Installation and testing
-1. Import the ZIP into an isolated Qlik Sense DEV site in the QMC.
-2. Add QKPI Studio from the extension list, then open KPI Manager in settings.
-3. Configure a measure such as Sum([Sales]) in a fictional test application.
-   Optionally set Num(Sum([Profit])/Sum([Sales]), '0.0%') as the second value.
-4. Test selection changes, dimensions, master items, responsive layout, targets,
-   save/cancel/reopen and the zero/null cases before deploying.
-5. An existing MultiKpiBar installation has the same technical extension ID.
-   QMC Replace affects all its objects on that Qlik site, not just a copied app.
-   This rebrand deliberately preserves that ID and saved property schema.
+*Screenshots are rendered from the actual extension code in a simulated Qlik session using entirely fictional data; they are not screenshots from a production environment.*
 
-## Diagnostics
-Compare test measures to native Qlik KPIs on an invented dataset. A secondary
-value is not the same as a target. A hidden card does not enforce data access.
-The extension uses the current Qlik session; Qlik's access controls still apply.
-Do not share exports, screenshots or diagnostics containing real data,
-expressions, app identifiers or field names. Exported design names are user input.
+## Why QKPI Studio?
 
-## Validation
-The original archive reported simulated checks; this distribution has been
-reviewed statically and syntax-checked. Live Qlik validation is still required.
-No claim is made about all Qlik versions or about Qlik endorsement.
+| Capability | What it enables |
+| --- | --- |
+| **KPI Manager** | Configure measures, titles, formulas and styles in one place; edit a draft, review and save. |
+| **Multi-metric layouts** | Display up to 12 measures and two dimensions, using responsive grids, rows or grouped cards. |
+| **Secondary values** | Show a comparison or rate next to or below the main value. |
+| **Targets and progress** | Display status, a target marker, progress bars or circular gauges. |
+| **Flexible appearance** | Configure colors, spacing, typography, rules, tooltips and supported CSS declarations. |
+| **Searchable icons** | Browse more than 1,500 local icons without using a remote CDN. |
+| **Qlik integration** | Import supported master measures or measures from existing objects, and configure object-level filters. |
+| **Language** | English by default; Hebrew labels and RTL layout are supported. |
 
-## Build the QMC archive
+## KPI Manager
 
-From the repository root, package the JavaScript, QEXT, README, MIT license and both third-party notices into a ZIP at the root level (no nested directory).
+The integrated editor includes measure settings, a card preview, secondary values, design, icons, tooltips, targets, rules, groups, dimensions, filters, imports and diagnostics.
+
+![KPI Manager with measure editor and card preview using fictional revenue data](docs/screenshots/kpi-manager.png)
+
+## Icon library
+
+Search by name or topic and choose an icon for individual measures or as an object default.
+
+![Searchable icon library showing chart icons](docs/screenshots/icon-library.png)
+
+## Quick start
+
+1. Download the [QMC ZIP](dist/QKPI_Studio_3.3.3_QMC.zip).
+2. Import it into an isolated Qlik Sense DEV site's QMC.
+3. Add QKPI Studio from the extension list.
+4. Open **KPI Manager** from the object's properties and add a measure.
+5. Test the configuration using fictional example fields such as `Sum([Sales])` and a secondary measure like `Num(Sum([Profit])/Sum([Sales]), '0.0%')`.
+
+The technical extension name remains `MultiKpiBar` to maintain the existing object-property identity. A QMC Replace affects all objects using that extension on the site; a copied application on the same site does not isolate the replacement.
+
+## Compatibility and validation
+
+The target platform is Qlik Sense Enterprise on Windows. The package has passed static JavaScript syntax checks and simulated rendering; real server compatibility, calculations, selections, master items, and save/reopen behavior must be tested before production use. No claim is made about all Qlik releases or Qlik Cloud support.
+
+Qlik's access controls still apply. Conditional card visibility is a display feature, not an access-control mechanism. Avoid sharing exports or diagnostics containing real data, expressions, app IDs or field names.
+
+## Build from source
+
+Place `MultiKpiBar.js`, `MultiKpiBar.qext`, a README, `LICENSE`, `LICENSE-LUCIDE.txt`, and `LICENSE-NOTO.txt` at the root of a ZIP archive and import on an isolated DEV site.
+
+## License
+
+The project is licensed under [MIT](LICENSE). The embedded Lucide icons and Noto Sans Hebrew fonts retain their respective [Lucide](LICENSE-LUCIDE.txt) and [Noto](LICENSE-NOTO.txt) license notices.
+
+QKPI Studio is an independent project and is not affiliated with or endorsed by Qlik.
