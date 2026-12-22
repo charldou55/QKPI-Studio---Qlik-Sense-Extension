@@ -1,0 +1,14 @@
+# Local development and sensitive configuration
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.log
+*.qvf
+*.qvd
+*.qvw
+node_modules/
+.DS_Store
+Thumbs.db
