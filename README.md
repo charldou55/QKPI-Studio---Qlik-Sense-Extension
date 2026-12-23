@@ -2,11 +2,11 @@
 
 **Build richer KPI dashboards in Qlik Sense with one integrated KPI Manager.**
 
-MIT licensed · v3.3.5 · English & Hebrew (RTL) · Offline icon library
+MIT licensed · v3.3.6 · English & Hebrew (RTL) · Offline icon library
 
 QKPI Studio is an independent, open-source visualization extension for Qlik Sense Enterprise on Windows. It helps developers build compact, consistent, responsive KPI cards without having to configure a separate chart for every metric.
 
-[Download the installable QMC ZIP](dist/QKPI_Studio_3.3.5_QMC.zip) · [View license](LICENSE)
+[Download the installable QMC ZIP](dist/QKPI_Studio_3.3.6_QMC.zip) · [View license](LICENSE)
 
 ![QKPI Studio dashboard showing fictional sales KPIs and regional targets](docs/screenshots/dashboard.png)
 
@@ -21,9 +21,18 @@ QKPI Studio is an independent, open-source visualization extension for Qlik Sens
 | **Secondary values** | Show a comparison or rate next to or below the main value. |
 | **Targets and progress** | Display status, a target marker, progress bars or circular gauges. |
 | **Flexible appearance** | Configure colors, spacing, typography, rules, tooltips and supported CSS declarations. |
-| **Searchable icons** | Browse more than 1,500 local icons without using a remote CDN. |
+| **Searchable icons** | Browse 8,644 local icons, with outline and filled collections and no remote CDN. |
 | **Qlik integration** | Import supported master measures or measures from existing objects, and configure object-level filters. |
 | **Language** | English by default; Hebrew labels and RTL layout are supported. |
+
+## What's new in 3.3.6
+
+- **8,644 offline icons**: all 1,549 existing icons plus 7,095 Tabler icons (5,719 outline and 1,376 filled), pinned to [Tabler Icons v3.61.0](https://github.com/tabler/tabler-icons/tree/v3.61.0).
+- One picker for all collections, with collection and category filters, English/French/Hebrew keyword search, and 30 icons per page.
+- Backward compatible with existing saved icon keys, global defaults and per-measure icons. New dynamic icon keys include `tabler:home` and `tabler-filled:home`.
+- All 24 simulated regression suites passed, including tests of every icon key and the unified picker. Live Qlik testing is still required.
+
+Previous packages: [3.3.5](dist/QKPI_Studio_3.3.5_QMC.zip) and [3.3.3](dist/QKPI_Studio_3.3.3_QMC.zip).
 
 ## What's new in 3.3.5
 
@@ -31,8 +40,6 @@ QKPI Studio is an independent, open-source visualization extension for Qlik Sens
 - The Single value assistant accepts a full Qlik expression directly (ƒx), or a standard aggregation and field. It previews the custom expression through a temporary Qlik hypercube.
 - A narrowly scoped diagnostic recalculates a single local dimensionless `Aggr()` measure when its saved cube returns zero; a genuine zero is preserved. Live Qlik validation of this behavior is still required.
 - Includes 3.3.4's direct Save action, optional draft review and clearer validation feedback.
-
-The previous [3.3.3 package](dist/QKPI_Studio_3.3.3_QMC.zip) remains available for rollback.
 
 ## KPI Manager
 
@@ -42,13 +49,13 @@ The integrated editor includes measure settings, a card preview, secondary value
 
 ## Icon library
 
-Search by name or topic and choose an icon for individual measures or as an object default.
+Search by name, category, or collection and choose an icon for individual measures or as an object default. Lucide, Tabler outline, Tabler filled and classic are bundled locally. The screenshot below illustrates the earlier picker; the current version adds collection filters and more categories.
 
 ![Searchable icon library showing chart icons](docs/screenshots/icon-library.png)
 
 ## Quick start
 
-1. Download the [QMC ZIP](dist/QKPI_Studio_3.3.5_QMC.zip).
+1. Download the [QMC ZIP](dist/QKPI_Studio_3.3.6_QMC.zip).
 2. Import it into an isolated Qlik Sense DEV site's QMC.
 3. Add QKPI Studio from the extension list.
 4. Open **KPI Manager** from the object's properties and add a measure.
@@ -64,10 +71,10 @@ Qlik's access controls still apply. Conditional card visibility is a display fea
 
 ## Build from source
 
-Place `MultiKpiBar.js`, `MultiKpiBar.qext`, a README, `LICENSE`, `LICENSE-LUCIDE.txt`, and `LICENSE-NOTO.txt` at the root of a ZIP archive and import on an isolated DEV site.
+Place `MultiKpiBar.js`, `MultiKpiBar.qext`, a README, `LICENSE`, `LICENSE-LUCIDE.txt`, `LICENSE-NOTO.txt`, and `LICENSE-TABLER.txt` at the root of a ZIP archive and import on an isolated DEV site.
 
 ## License
 
-The project is licensed under [MIT](LICENSE). The embedded Lucide icons and Noto Sans Hebrew fonts retain their respective [Lucide](LICENSE-LUCIDE.txt) and [Noto](LICENSE-NOTO.txt) license notices.
+The project is licensed under [MIT](LICENSE). The embedded icons and fonts retain their respective [Lucide](LICENSE-LUCIDE.txt), [Tabler](LICENSE-TABLER.txt) and [Noto](LICENSE-NOTO.txt) notices. Brand marks remain the property of their respective holders.
 
 QKPI Studio is an independent project and is not affiliated with or endorsed by Qlik.
