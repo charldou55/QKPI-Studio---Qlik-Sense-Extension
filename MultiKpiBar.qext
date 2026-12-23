@@ -2,7 +2,7 @@
   "name": "QKPI Studio",
   "type": "visualization",
   "description": "Customizable KPI cards, comparisons, targets and an integrated KPI Manager for Qlik Sense.",
-  "version": "3.3.3",
+  "version": "3.3.5",
   "icon": "kpi",
   "author": "Custom",
   "preview": "",

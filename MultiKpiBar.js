@@ -1,7 +1,7 @@
 define(["qlik"], function (qlik) {
   "use strict";
 
-  var STYLE_ID = "mkb-style-v333";
+  var STYLE_ID = "mkb-style-v335";
   var visualClipboard=null, CLIPBOARD_MS=20*60*1000;
   var editorFrames=new WeakMap(), arrivals=new WeakMap(), forcedEditorPaint={};
   function scheduleEditor(frame) {
@@ -1123,7 +1123,7 @@ define(["qlik"], function (qlik) {
     return Number.isFinite(cellNumber(c))?String(c.qNum):"—";
   }
   // A draft never holds a writable engine model. Entries retain the source
-  // position for sort remapping. Only the explicitly reviewed rows are sent.
+  // position for sort remapping. Only the validated draft rows are sent.
   var measureClip=null,measureClipTimer=null;
   function clearMeasureClip(){
     clearTimeout(measureClipTimer);measureClipTimer=null;measureClip=null;
@@ -1240,7 +1240,7 @@ define(["qlik"], function (qlik) {
     return changes;
   }
   // v2.7. A single-use generic object lives only for the first layout.
-  function quickRead(app,def,ready){
+  function quickRead(app,def,ready,timeoutMs){
     return new Promise(function(resolve,reject){
       var fieldMode=!!def.qFieldListDef&&app&&typeof app.getList==="function";
       if(!app||!fieldMode&&typeof app.createGenericObject!=="function"||typeof app.destroySessionObject!=="function"){reject(Error("offline"));return;}
@@ -1248,7 +1248,7 @@ define(["qlik"], function (qlik) {
       function release(){
         if(!closed&&id){closed=true;try{Promise.resolve(app.destroySessionObject(id)).catch(function(){});}catch(e){}}
       }
-      var timer=setTimeout(fail,9000);
+      var timer=setTimeout(fail,timeoutMs||9000);
       function fail(){if(!done){done=true;clearTimeout(timer);release();reject(Error("unavailable"));}}
       function accept(raw){
         var x=raw&&(raw.layout||raw);
@@ -1303,7 +1303,7 @@ define(["qlik"], function (qlik) {
     write("qInterColumnSortOrder",[0].concat(sort.map(function(i){return i+1;}),order.slice(1).filter(function(i){return !sort.includes(i-1);})));
     if(cols&&cols.length)write("qColumnOrder",order);
   }
-  function attachDraft(dialog,self,expected,names,heb,change,current,options,tiles,engineDims32,cells33){
+  function attachDraft(dialog,self,expected,names,heb,change,current,options,tiles,engineDims32,cells33,single335){
     var work=dialog.querySelector(".mkb-work");
     if(!work)return;
     var home=dialog.querySelector(".mkb-home"), body=dialog.querySelector(".mkb-modal-body");
@@ -1376,7 +1376,7 @@ define(["qlik"], function (qlik) {
       if(book().some(function(y){return y.name.toLowerCase()===x.name.toLowerCase();})){
         say(w("This name is taken. Use a different name.","השם כבר קיים. בחרו שם אחר."));return;
       }
-      if(changeBook(book().concat([x]))){imported=null;renderFields();say(w("Added to the draft. Review and save to keep it.","נוסף לטיוטה. יש לבדוק ולשמור כדי לשמור בספרייה."));}
+      if(changeBook(book().concat([x]))){imported=null;renderFields();say(w("Added to the draft. Save to keep it.","נוסף לטיוטה. שמרו כדי להוסיף לספרייה."));}
     }
     function downloadDesign(x){
       if(!isDesign(x)){say(w("Check the name and CSS before exporting.","בדקו את השם ואת העיצוב לפני הייצוא."));return;}
@@ -1754,6 +1754,8 @@ define(["qlik"], function (qlik) {
         var cell=probe&&probe.previewCell||rows[pos()]&&cells33[rows[pos()].origin], mi=rows[pos()]&&names[rows[pos()].origin],err=mi&&mi.qError;
         return '<h3>'+w("Main value from Qlik","הערך הראשי מהמקור")+'</h3>'+
           line("qText",esc(cell&&cell.qText!=null?String(cell.qText):"—"))+line("qNum",esc(cell&&cell.qNum!=null?String(cell.qNum):"—"))+
+          (single335?line(w("Saved cube / fresh cube","קובייה שמורה / קובייה חדשה"),esc(cellText33(single335.original)+" / "+cellText33(single335.checked)))+
+            guideHint(single335.used?w("Same expression recalculated by Qlik in the same selection state; fresh value shown.","אותו ביטוי חושב מחדש ב־Qlik באותו מצב בחירה; מוצג הערך החדש."):w("Qlik confirmed the zero; no replacement performed.","Qlik אימת את האפס; הערך לא הוחלף.")):"")+
           line(w("Selection state","מצב בחירה"),esc(state30()))+
           line(w("Object filter","סינון באובייקט"),esc(options.context33||"—"))+
           line(w("Include zeros","הצגת אפסים"),cube.qSuppressZero?w("No","לא"):w("Yes","כן"))+
@@ -1777,11 +1779,11 @@ define(["qlik"], function (qlik) {
       return "";
     }
     function titles33(row){
-      const d=row.def.qDef||{},dim=cube.qDimensions.length===1&&options.dimMode!=="trend"&&options.layoutMode!=="grouped";
+      const d=row.def.qDef||{},dim=cube.qDimensions.length===1&&options.dimMode!=="trend"&&options.layoutMode!=="grouped",simple=cube.qDimensions.length===0&&options.layoutMode!=="grouped";
       function size(k,label){return '<label class="mkx-field">'+label+'<input type="number" min="8" max="72" step="1" data-setting="'+k+'" placeholder="'+w("Inherit","ברירת מחדל")+'"></label>';}
       return '<section class="m33-titles"><strong>'+w("Titles · selected measure","כותרות למדד הנבחר")+'</strong><div class="m33-line">'+
-        size("mkpName33",fieldNames.mkpName33+" (px)")+(dim?size("mkpDim33",fieldNames.mkpDim33+" (px)")+
-        '<label class="mkx-field">'+fieldNames.mkpCaption33+'<select data-setting="mkpCaption33">'+["","above","below","hidden"].map((k,i)=>'<option value="'+k+'"'+(k===d.mkpCaption33?' selected':'')+'>'+w(["Object default","Above value","Below value","Hide"][i],["ברירת מחדל","מעל הערך","מתחת לערך","הסתרה"][i])+'</option>').join("")+'</select></label>':"")+
+        size("mkpName33",fieldNames.mkpName33+" (px)")+(dim?size("mkpDim33",fieldNames.mkpDim33+" (px)"):"")+
+        (dim||simple?'<label class="mkx-field">'+fieldNames.mkpCaption33+'<select data-setting="mkpCaption33">'+["","above","below","hidden"].map((k,i)=>'<option value="'+k+'"'+(k===d.mkpCaption33?' selected':'')+'>'+w(["Object default","Above value","Below value","Hide"][i],["ברירת מחדל","מעל הערך","מתחת לערך","הסתרה"][i])+'</option>').join("")+'</select></label>':"")+
         '</div><small>'+w("8–72 px. Clear to inherit. Explicit sizes override the card grid.","8–72 פיקסלים. גודל מפורש קודם לרשת הכרטיס. לרשת את ברירת המחדל יש לרוקן את השדה.")+'</small></section>';
     }
     function b33(k,label){return '<button type="button" class="mkb-edit" data-act33="'+k+'">'+label+'</button>';}
@@ -2146,7 +2148,7 @@ define(["qlik"], function (qlik) {
         const code=picker331.action(action);
         if(typeof code==="string"){
           applySet(code);
-          get("result33").textContent=w("Draft updated. Review and save changes.","הטיוטה עודכנה. בדקו ושמרו את השינויים.");
+          get("result33").textContent=w("Draft updated. Save to apply.","הטיוטה עודכנה. שמרו כדי להחיל את השינויים.");
         }
       }
       work.addEventListener("start-expression33",()=>editFx("new33",get("newkpi")));
@@ -2389,11 +2391,12 @@ define(["qlik"], function (qlik) {
         safeNum(options.valueSize,10,120,32)+'px);color:var(--mkp-value-color,'+fg+');font-weight:var(--mkp-value-weight,600)">'+esc(value)+'</span></div>';
       valueHtml=besideValue(valueHtml,goal);
       var measureName33=name,axis33=cube.qDimensions.length===1&&options.dimMode!=="trend"&&options.layoutMode!=="grouped";
+      var simpleTitle335=!cube.qDimensions.length&&options.layoutMode!=="grouped"?d.mkpCaption33:"";
       var header33=axis33?(d.mkpCaption33||options.mkpDimensionCaption):"";
       var measureSize33=px33(d.mkpName33,0),primary33=axis33?px33(d.mkpDim33,0):measureSize33;
       if(axis33)name=tile&&tile.label||dimLabel32(cube.qDimensions[0]);
-      var title=options.showLabel===false?"":'<bdi class="mkx-label" style="font-size:'+(primary33||safeNum(options.labelSize,8,60,14))+'px;color:var(--mkp-title,'+(t.label||colorOf(options.labelColor,"#385475"))+')">'+esc(name||"—")+'</bdi>';
-      var visual=visual28(d.mkpVisual),content=options.labelOnTop===false?valueHtml+title:title+valueHtml;
+      var title=options.showLabel===false||simpleTitle335==="hidden"?"":'<bdi class="mkx-label" style="font-size:'+(primary33||safeNum(options.labelSize,8,60,14))+'px;color:var(--mkp-title,'+(t.label||colorOf(options.labelColor,"#385475"))+')">'+esc(name||"—")+'</bdi>';
+      var visual=visual28(d.mkpVisual),content=(simpleTitle335==="above"||simpleTitle335!=="below"&&options.labelOnTop!==false)?title+valueHtml:valueHtml+title;
       if(visual){
         var themeRules=Object.assign({},parseStudio(options.mkpCss).rules,parseStudio(d.mkpMeasureCss).rules,dyn?parseStudio(tile.dynamicCss).rules:{});
         css+=surface28(visual);
@@ -2997,12 +3000,15 @@ define(["qlik"], function (qlik) {
         return '<label>'+title+'<select data-q-'+id+'>'+items.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join("")+'</select></label>';
       }
       function agg(id){
-        return select(id,w("Calculation","חישוב"),[["Sum",w("Sum","סכום")],["Count",w("Count","ספירה")],["Distinct",w("Count distinct","ספירה ייחודית")],["Avg",w("Average","ממוצע")],["Min",w("Minimum","מינימום")],["Max",w("Maximum","מקסימום")]]);
+        var choices=[["Sum",w("Sum","סכום")],["Count",w("Count","ספירה")],["Distinct",w("Count distinct","ספירה ייחודית")],["Avg",w("Average","ממוצע")],["Min",w("Minimum","מינימום")],["Max",w("Maximum","מקסימום")]];
+        if(id==="op"&&(kind==="single"||calc))choices.unshift(["Custom",w("ƒx · Qlik expression","ƒx · ביטוי Qlik")]);
+        return select(id,w("Calculation","חישוב"),choices);
       }
       var direction=select("direction",w("Better direction","כיוון השיפור"),[["higher",w("Higher","גבוה עדיף")],["lower",w("Lower","נמוך עדיף")]]);
       v.innerHTML='<button class="mkb-edit" type="button" data-q-back>'+w("All templates","כל התבניות")+'</button><h2>'+ (calc?w("Replace local formula","החלפת ביטוי מקומי"):tpl[1])+'</h2>'+
         '<div class="qw-columns"><div class="qw-inputs">'+(calc?'<p>'+esc(titleOf(rows[pos()],pos()))+'</p>':input("label",w("Card title · optional","שם המדד · רשות"),w("Automatic","אוטומטי")))+
-        '<div class="qw-row">'+agg("op")+field("field",w("Main field","שדה ראשי"))+'</div>'+
+        '<div class="qw-row">'+agg("op")+'<div data-q-fieldwrap>'+field("field",w("Main field","שדה ראשי"))+'</div></div>'+
+        (kind==="single"||calc?'<label data-q-exprwrap>'+w("Qlik expression","ביטוי Qlik")+'<textarea data-q-expr dir="ltr" spellcheck="false" maxlength="24000" rows="5" aria-label="Qlik expression" placeholder="Count(Aggr(If(Avg(...),1), ...))" style="width:100%;box-sizing:border-box;resize:vertical;min-height:94px;font:14px/1.45 Consolas,monospace"></textarea></label>':"")+
         '<small data-q-state role="status">'+w("Loading fields…","טוען שדות…")+'</small>'+
         (secondary?'<h3>'+w("Second value","ערך שני")+'</h3><div class="qw-row">'+agg("op2")+field("other",w("Reference field","שדה להשוואה"))+'</div>'+
         (pair?select("format",w("Show as","צורת תצוגה"),[["share",w("Second ÷ main · %","שני חלקי ראשי · %")],["rate",w("Fraction · 0.83 → 83%","שבר · 0.83 → 83%")],["raw",w("Number","מספר")]]):'<small>'+w("Change = (main − reference) ÷ reference, for positive references.","השינוי מחושב ביחס לערך השוואה חיובי.")+'</small>')+input("extra",w("Second label · optional","תווית לערך השני · רשות")):"")+
@@ -3016,11 +3022,18 @@ define(["qlik"], function (qlik) {
       v.scrollTop=0;q27("back").onclick=function(){open27("new");};
       var names=null,latest=0,cacheKey="",result=null;
       function val(k){return q27(k)?q27(k).value.trim():"";}
+      function custom335(){return !!q27("expr")&&val("op")==="Custom";}
+      function sync335(){
+        var custom=custom335(),f=q27("fieldwrap"),e=q27("exprwrap"),st=q27("state");
+        if(f)f.hidden=custom;if(e)e.hidden=!custom;if(st)st.hidden=custom;
+        if(custom&&q27("results-field"))q27("results-field").hidden=true;
+      }
       function plan(){
-        var main=quickExpression(val("op"),val("field")),second="",d={qDef:main,qLabel:val("label"),mkpGoalMode:"off",mkpCompareMode:"off"},m={qDef:d},err="",layout=axis;
+        var main=custom335()?q27("expr").value:quickExpression(val("op"),val("field")),second="",d={qDef:main,qLabel:val("label"),mkpGoalMode:"off",mkpCompareMode:"off"},m={qDef:d},err="",layout=axis;
         function warn(x){if(!err)err=x;}
         if(!calc&&rows.length>=MAX_MEASURES)warn(w("12 measures already in use.","כבר קיימים 12 מדדים."));
-        ["field","other","year","axis"].forEach(function(k){if(q27(k)&&(!quickField(val(k))||names&&names.length&&!names.includes(val(k))))warn(w("Choose a valid field without brackets.","בחרו שדה תקין ללא סוגריים מרובעים."));});
+        if(custom335()&&(!main.trim()||main.length>24000))warn(w("Enter a Qlik expression (up to 24,000 characters).","הזינו ביטוי Qlik (עד 24,000 תווים)."));
+        ["field","other","year","axis"].forEach(function(k){if(k==="field"&&custom335())return;if(q27(k)&&(!quickField(val(k))||names&&names.length&&!names.includes(val(k))))warn(w("Choose a valid field without brackets.","בחרו שדה תקין ללא סוגריים מרובעים."));});
         if(secondary){
           var ref=quickExpression(val("op2"),val("other"));
           if(main&&ref)second=val("format")==="share"?"If(("+main+")<>0, Num(("+ref+")/("+main+"), '0%'))":val("format")==="rate"?"Num("+ref+", '0%')":ref;
@@ -3055,11 +3068,12 @@ define(["qlik"], function (qlik) {
         attrs[7]=b;
         var goal=goalData(d,a,{qAttrExps:{qValues:attrs}},options,heb);
         var main='<strong dir="auto">'+esc(usableText(a)||"—")+'</strong>';
-        el.innerHTML=(state30()!=="$"?'<small dir="auto">'+esc(state30())+'</small> ':"")+'<bdi>'+esc(d.qLabel||val("field"))+'</bdi>'+besideValue(main,goal)+bandHtml(bandInfo(d,a,heb))+goalHtml(goal,heb);
+        el.innerHTML=(state30()!=="$"?'<small dir="auto">'+esc(state30())+'</small> ':"")+'<bdi>'+esc(d.qLabel||(custom335()?w("KPI","מדד"):val("field")))+'</bdi>'+besideValue(main,goal)+bandHtml(bandInfo(d,a,heb))+goalHtml(goal,heb);
       }
       function refresh(){
         if(!here())return;
-        var p=plan(),key=JSON.stringify([p.main,p.second]);
+        sync335();
+        var p=plan(),key=JSON.stringify([p.main,p.second,custom335()]);
         q27("code").textContent=[p.main,p.second].filter(Boolean).join("\n\n");
         q27("warning").textContent=p.error;q27("add").disabled=!!p.error;
         if(p.error){clearTimeout(delay27);latest++;cacheKey="";result=null;q27("live").textContent="—";return;}
@@ -3072,15 +3086,15 @@ define(["qlik"], function (qlik) {
           if(p.second){request.compare={qStringExpression:"="+p.second};request.base={qValueExpression:"="+p.second};}
           function complete(x){if(here()&&n===latest){result=x;draw(plan());}}
           var state=state30();
-          if(state!=="$"||options.context33){
+          if(custom335()||state!=="$"||options.context33){
             if(typeof state!=="string"||state==="<inherited>"){complete({failed:true});return;}
             var measures=[p.main,p.second].filter(Boolean).map(function(expr){return {qDef:{qDef:expr}};});
-            var def={qHyperCubeDef:{qStateName:state,qContextSetExpression:options.context33||"",qMeasures:measures,qDimensions:[],
+            var def={qHyperCubeDef:{qStateName:state,qContextSetExpression:options.context33||"",qMeasures:measures,qDimensions:[],qSuppressZero:false,
               qInitialDataFetch:[{qTop:0,qLeft:0,qHeight:1,qWidth:measures.length}]}};
             quickRead(app,def,function(x){return !!x.qHyperCube;}).then(function(x){
               var h=x.qHyperCube,page=h.qDataPages&&h.qDataPages[0],data=page&&page.qMatrix&&page.qMatrix[0];
-              if(h.qError||h.qStateName&&h.qStateName!==state||!data||!data[0]||data.length<measures.length||
-                !h.qMeasureInfo||h.qMeasureInfo.some(function(m){return !!m.qError;}))throw Error("state");
+              if(h.qError&&h.qError.qErrorCode||h.qStateName&&h.qStateName!==state||!data||!data[0]||data.length<measures.length||
+                !h.qMeasureInfo||h.qMeasureInfo.some(function(m){return m.qError&&m.qError.qErrorCode;}))throw Error("state");
               complete({display:data[0].qText,amount:data[0].qNum,compare:data[1]&&data[1].qText,base:data[1]&&data[1].qNum});
             }).catch(function(){complete({failed:true});});return;
           }
@@ -3089,7 +3103,7 @@ define(["qlik"], function (qlik) {
       }
       function suggest(k){
         var el=q27(k),list=q27("results-"+k);
-        if(!names||!el||document.activeElement!==el)return;
+        if(!names||!el||(k==="field"&&custom335())||document.activeElement!==el)return;
         var query=val(k).toLowerCase();
         list.textContent="";list.hidden=true;
         for(var j=0,shown=0;j<names.length&&shown<35;j++){
@@ -3126,9 +3140,14 @@ define(["qlik"], function (qlik) {
         }
         leave27();selected.clear();expanded.add(activeKey);tab="measures";commit(next);render();
         var item=get("list").querySelector('[data-slot="'+pos()+'"]');if(item)item.scrollIntoView({block:"nearest"});
-        say(w("Draft updated. Review changes before saving.","הטיוטה עודכנה. בדקו את השינויים לפני שמירה."));
+        say(w("Draft updated. Save to apply.","הטיוטה עודכנה. שמרו כדי להחיל את השינויים."));
       };
-      q27("field").focus();refresh();
+      if(q27("expr")){
+        q27("op").value="Custom";
+        if(calc&&rows[pos()])q27("expr").value=formula(rows[pos()]);
+        sync335();q27("expr").focus();
+      }else q27("field").focus();
+      refresh();
       fields27().then(function(x){
         if(!here())return;
         names=x;q27("state").textContent=x&&x.length?x.length+w(" fields · type to narrow the list"," שדות · הקלידו כדי לסנן"):w("Field list unavailable. Type the exact name without brackets.","הרשימה אינה זמינה. הקלידו שם מדויק ללא סוגריים.");
@@ -3284,7 +3303,7 @@ define(["qlik"], function (qlik) {
       }
       rows.forEach(function(x,j){
         var d=x.def.qDef||{},mode=d.mkpGoalMode&&d.mkpGoalMode!=="inherit"?d.mkpGoalMode:options.mkpGoalMode||"off";
-        if(!x.def.qLibraryId&&!String(formula(x)||"").trim())issue(j,"measures","",""+w("Enter a formula","חסר ביטוי"));
+        if(!x.def.qLibraryId&&!String(formula(x)||"").trim())issue(j,"measures","",formulaEdited(x)?w("Enter a formula","חסר ביטוי"):w("Existing empty formula · unchanged","ביטוי ריק קיים · ללא שינוי"));
         if(mode!=="off"){
           if(d.mkpGoalSource==="fixed"){
             if(!Number.isFinite(fixedGoal(d.mkpFixedGoal)))issue(j,"goal","mkpFixedGoal",ambiguous29(d.mkpFixedGoal)?goalHint29(heb):w("Enter a numeric target","הזינו יעד מספרי"));
@@ -3424,7 +3443,19 @@ define(["qlik"], function (qlik) {
         }else if(b===get("pastelook")&&paintCopy)writeFields(paintCopy);
       });
     }
-    function say(s){get("message").textContent=s||"";}
+    function say(s){
+      var message=get("message");
+      message.removeAttribute("data-error");
+      message.textContent=s||"";
+    }
+    function draftError(err){
+      if(Number.isInteger(err.measureIndex)){
+        get("filter32").value="";
+        open30(err.measureIndex,"measures","");
+      }
+      say(err.message);
+      get("message").setAttribute("data-error","1");
+    }
     function live(){return current()&&dialog.open&&mode(self)==="edit";}
     function changed(){return dirty32()||!!axisNow()||differentLink()||bookDirty()||currentTip()!==initialTip||rows!==original&&rows.some(function(r,i){
       return !original[i]||r.origin!==i||JSON.stringify(r.def)!==JSON.stringify(original[i].def);
@@ -3474,10 +3505,10 @@ define(["qlik"], function (qlik) {
       get("note").textContent=note;get("note").hidden=!note;
       get("preview").disabled=locked||!dirty;
       get("preview").hidden=reviewed;
-      get("apply").hidden=!reviewed;get("apply").disabled=locked||!reviewed;
+      get("apply").hidden=false;get("apply").disabled=locked||!dirty;
       filter32();
       get("discard").hidden=!dirty||locked;
-      get("state").textContent=done?w("Saved","נשמר"):busy?w("Saving…","שומר…"):reviewed?w("Reviewed draft","טיוטה לבדיקה"):dirty?w("Unsaved changes","שינויים שלא נשמרו"):w("No changes yet","אין שינויים עדיין");
+      get("state").textContent=done?w("Saved","נשמר"):busy?w("Saving…","שומר…"):dirty?w("Unsaved changes","שינויים שלא נשמרו"):w("No changes yet","אין שינויים עדיין");
       get("state").setAttribute("data-dirty",dirty?"1":"0");
       rows.forEach(function(r,i){
         var el=get("list").querySelector('[data-slot="'+i+'"]');
@@ -3558,11 +3589,15 @@ define(["qlik"], function (qlik) {
       if(delta32)extras32.set(next,Object.assign({},state32(),delta32));
       commit(next);render();
       var added=get("list").querySelector('[data-slot="'+(next.length-items.length)+'"]');
-      if(added&&added.scrollIntoView)added.scrollIntoView({block:"nearest"});say(w("Added to the draft. Review before saving.","נוסף לטיוטה. יש לבדוק לפני שמירה."));
+      if(added&&added.scrollIntoView)added.scrollIntoView({block:"nearest"});say(w("Added to the draft. Save to apply.","נוסף לטיוטה. שמרו כדי להחיל את השינויים."));
     }
     function edit(row,text){
       var def=Object.assign({},row.def,{qDef:Object.assign({},row.def.qDef,{qDef:text})});
       return Object.assign({},row,{def:def});
+    }
+    function formulaEdited(row){
+      var before=original[row.origin];
+      return !before||formula(before)!==formula(row);
     }
     function checkDraft(){
       var x=state32();
@@ -3578,8 +3613,16 @@ define(["qlik"], function (qlik) {
       rows.forEach(function(row,i){
         var caption=row.def.qDef&&row.def.qDef.qLabel;
         if(row.captionChanged&&((caption!==""&&!caption.trim())||!editableCaption(row.def)))throw Error(w("Check label ","בדוק תווית ")+(i+1));
-        if(!row.def.qLibraryId&&(!formula(row).trim()||formula(row).length>24000))
-          throw Error(w("Check expression ","יש לבדוק ביטוי ")+(i+1));
+        // Use original identity, even after drag-and-drop. Leave existing placeholders intact.
+        if(!row.def.qLibraryId&&formulaEdited(row)){
+          var expr=formula(row);
+          if(typeof expr!=="string"||!expr.trim()||expr.length>24000){
+            var error=Error(w("Not saved. Measure #","לא נשמר. מדד מס׳ ")+(i+1)+
+              (expr.length>24000?w(" exceeds 24,000 characters."," חורג מ־24,000 תווים."):w(" needs a formula."," דורש ביטוי.")));
+            error.measureIndex=i;
+            throw error;
+          }
+        }
       });
       rows.forEach(function(r,i){
         var def=r.def.qDef||{},old=original[r.origin],changedKeys=changedFields(r,old);
@@ -3597,7 +3640,7 @@ define(["qlik"], function (qlik) {
       try{var testPatches=batchPatches(cube,cube,rows,dirty32()||differentLink()||bookDirty()||currentTip()!==initialTip);quickAxis(cube,{rows:rows,axis:axisNow(),extra32:state32()},testPatches);}catch(e){throw Error(w("Check IDs, formulas and custom sort order.","בדוק מזהים, ביטויים וסדר מיון מותאם."));}
     }
     function preview(){
-      try{checkDraft();}catch(error){say(error.message);return;}
+      try{checkDraft();}catch(error){draftError(error);return;}
       var diff=get("diff");
       diff.innerHTML='<strong>'+w("Review changes","סקירת שינויים")+'</strong>'+summary32()+(axisNow()?'<div>'+w("All cards · dimension","כל הכרטיסים · ממד")+' · '+esc(axisNow().field||w("Existing","קיים"))+' · '+esc(axisNow().mode)+'</div>':"")+reviewLink()+reviewBook()+(currentTip()===initialTip?'':'<div>'+fieldNames.tip+' · <bdi dir="ltr">'+esc(initialTip)+' → '+esc(currentTip())+'</bdi></div>')+rows.map(function(r,i){
         var prev=r.origin===null?null:original[r.origin],newText=r.def.qLibraryId?w("Linked master measure","מדד מאסטר מקושר"):formula(r);
@@ -3643,7 +3686,7 @@ define(["qlik"], function (qlik) {
         btn("replace",w("Replace all","החלף הכול"))+'</div></div></div>'+
         '<div data-w-list></div></div><div data-w-fields hidden></div><div data-w-diff hidden></div></div>'+sampleBox()+'</div><div data-w-menu hidden></div><div class="mkb-work-foot">'+
         '<div role="status" data-w-message></div><div class="mkb-work-bar"><span data-w-state></span>'+btn("discard",w("Discard","מחק טיוטה"))+
-        btn("preview",w("Review changes","בדיקת שינויים"),true,"list-check")+
+        btn("preview",w("Review changes (optional)","סקירת שינויים (לא חובה)"),false,"list-check",true)+
         btn("apply",w("Save changes","שמור שינויים"),true,"check")+'</div></div>';
       init30();
       mountGuided();
@@ -3691,11 +3734,11 @@ define(["qlik"], function (qlik) {
       });
       bind("preview",preview);
       bind("apply",function(){
-        if(review!==revision)return;
-        try{checkDraft();}catch(e){say(e.message);return;}
+        if(!allowed()||!changed())return;
+        try{checkDraft();}catch(e){draftError(e);return;}
         busy=true;setButtons();get("list").setAttribute("inert","");
         say(w("Saving…","שומר…"));
-        Promise.resolve(change("batch-plan",{rows:rows,extra32:state32(),axis:axisNow(),tip:currentTip(),previousTip:initialTip,objectLinks:differentLink()?links():undefined,library:bookDirty()?book():undefined})).then(function(ok){
+        Promise.resolve().then(function(){return change("batch-plan",{rows:rows,extra32:state32(),axis:axisNow(),tip:currentTip(),previousTip:initialTip,objectLinks:differentLink()?links():undefined,library:bookDirty()?book():undefined});}).catch(function(){return false;}).then(function(ok){
           busy=false;if(!live())return;
           done=!!ok;
           if(!ok)get("list").removeAttribute("inert");
@@ -3752,7 +3795,7 @@ define(["qlik"], function (qlik) {
       active=true;home.hidden=true;work.hidden=false;body.scrollTop=0;
       dialog.setAttribute("data-editing","1");
       heading.textContent=w("KPI Manager","ניהול מדדים");
-      hint.textContent=w("Changes stay in your draft until you review and save.","השינויים נשארים בטיוטה עד לבדיקה ושמירה.");
+      hint.textContent=w("Save changes applies the entire draft.","שמירת השינויים תחיל את כל השינויים בטיוטה.");
       render();say("");
       get("scope").focus({preventScroll:true});
     }
@@ -4341,6 +4384,42 @@ define(["qlik"], function (qlik) {
       if(current())tell(heb?"לא נשמר. בדוק הרשאה או רענן את האובייקט.":"Not saved. Check edit permissions or refresh the object.");
     }).then(function(){editingLocks.delete(host);return verified;},function(){editingLocks.delete(host);return false;});
   }
+  // Single-card nested aggregate parity: ask the engine once for the exact saved
+  // expression in a fresh, dimensionless session cube if the saved page is zero.
+  // Never alter selections or stored measures, and never apply this to grouped or
+  // multi-measure layouts. The entire returned cell, including attributes, is kept.
+  function checkSingle335(self,layout,props,data,current){
+    var hc=layout.qHyperCube,cube=props&&props.qHyperCubeDef;
+    var row=data.rows[0],original=row&&row[0]||hc.qGrandTotalRow&&hc.qGrandTotalRow[0],m=cube&&cube.qMeasures&&cube.qMeasures[0];
+    function condition335(v){return typeof v==="string"?!!v.trim():v&&typeof v==="object"&&typeof v.qv==="string"?!!v.qv.trim():!!v;}
+    if(!cube||!m||m.qLibraryId||!compatibleLayout(layout,props)||
+       cube.qDimensions.length||cube.qMeasures.length!==1||hc.qDimensionInfo.length||
+       !original||cellNumber(original)!==0||cube.qSuppressZero===true||
+       hc.qError&&hc.qError.qErrorCode||hc.qCalcCondMsg||
+       hc.qMeasureInfo[0]&&hc.qMeasureInfo[0].qError&&hc.qMeasureInfo[0].qError.qErrorCode||
+       condition335(cube.qCalcCond)||cube.qCalcCondition&&condition335(cube.qCalcCondition.qCond)||
+       cube.qMode&&cube.qMode!=="S"||
+       typeof (m.qDef&&m.qDef.qDef)!=="string"||!/\bAggr\s*\(/i.test(m.qDef.qDef))return Promise.resolve(data);
+    var state=hc.qStateName||cube.qStateName||props.qStateName||layout.qStateName||"$";
+    if(typeof state!=="string"||state==="<inherited>"||!state||!current())return Promise.resolve(data);
+    var app;try{app=qlik.currApp(self);}catch(_){return Promise.resolve(data);}
+    if(!app||typeof app.createGenericObject!=="function"||typeof app.destroySessionObject!=="function")return Promise.resolve(data);
+    var def={qHyperCubeDef:Object.assign({},cube,{qDimensions:[],qMeasures:[JSON.parse(JSON.stringify(m))],
+      qStateName:state,qInitialDataFetch:[{qTop:0,qLeft:0,qHeight:1,qWidth:1}]})};
+    return quickRead(app,def,function(x){return !!x.qHyperCube;},3500).then(function(x){
+      if(!current())return data;
+      var h=x.qHyperCube,pg=h.qDataPages&&h.qDataPages[0],matrix=pg&&pg.qMatrix,
+        candidate=matrix&&matrix[0]&&matrix[0][0],num=cellNumber(candidate),
+        mi=h.qMeasureInfo&&h.qMeasureInfo[0];
+      if(!mi||mi.qError&&mi.qError.qErrorCode||h.qError&&h.qError.qErrorCode||h.qCalcCondMsg||
+         h.qStateName&&h.qStateName!==state||h.qDimensionInfo&&h.qDimensionInfo.length||
+         !Number.isFinite(num))return data;
+      // If no change, retain the original data page (zero can be legitimate).
+      var record={original:original,checked:candidate,used:num!==0};
+      if(num===0)return Object.assign({},data,{single335:record});
+      return Object.assign({},data,{rows:[[candidate]],first:[candidate],last:[candidate],loaded:1,count:1,known:true,capped:false,failures:false,single335:record});
+    }).catch(function(){return data;});
+  }
   function safeNum(x, min, max, fallback) {
     return typeof x === "number" && isFinite(x) ? Math.min(max, Math.max(min, x)) : fallback;
   }
@@ -4656,6 +4735,7 @@ define(["qlik"], function (qlik) {
     ".mkb-work [data-panel]{min-width:0;grid-template-columns:minmax(0,1fr)}",
     ".mkb-work [data-w-diff] bdi{overflow-wrap:anywhere}",
     ".mkb-work [data-w-message]{overflow-wrap:anywhere}",
+    ".mkb-work-foot [data-w-message][data-error]{background:#fff1ee;color:#942a1e;border-inline-start:3px solid #bd3929;padding:6px 10px;font-weight:600}",
     ".mkb-modal[data-editing] .mkb-modal-foot:has(.mkb-edit-status:not(:empty)){display:block}",
     "@media(max-width:560px){.mkb-work .mkb-work-foot{margin:10px -8px 0}.mkb-work .mkb-work-top>*+*,.mkb-work .mkb-work-top input[type=checkbox],.mkb-work [data-expand]>*+*,.mkb-work .mkb-work-bar>*+*{margin-inline-start:4px}.mkb-work .mkb-tools [data-w-guide]{margin:0}.mkb-work [data-expand] [data-name]{flex-basis:100%}.mkb-work [data-expand] .mkb-kind{margin-inline-start:0}}",
     ".mkb-work [data-w-search] .mkb-work-bar{align-items:flex-end}",
@@ -5716,14 +5796,14 @@ define(["qlik"], function (qlik) {
                 measureCaption: {
                   ref:"props.mkpDimensionCaption", label:"Measure name with dimension · שם המדד עם ממד", type:"string", component:"dropdown", defaultValue:"legacy",
                   options:[{value:"legacy",label:"Keep current layout"},{value:"above",label:"Above each value"},{value:"below",label:"Below each value"}],
-                  show:function(d){return !useGroups29(d)&&(!d.props||d.props.dimMode!=="trend");}
+                  show:function(d){return !!(d.qHyperCubeDef&&d.qHyperCubeDef.qDimensions&&d.qHyperCubeDef.qDimensions.length)&&!useGroups29(d)&&(!d.props||d.props.dimMode!=="trend");}
                 },
                 showRowTitle: {
                   ref: "props.showRowTitle",
                   label: "Show measure name above each line",
                   type: "boolean",
                   defaultValue: true,
-                  show: function (d) { return !d.props || d.props.layoutMode !== "single"; }
+                  show: function (d) { return !!(d.qHyperCubeDef&&d.qHyperCubeDef.qDimensions&&d.qHyperCubeDef.qDimensions.length)&&(!d.props || d.props.layoutMode !== "single"); }
                 },
                 wrapTiles: {
                   ref: "props.wrapTiles",
@@ -5968,7 +6048,10 @@ define(["qlik"], function (qlik) {
         if(deferEditor(host,self,$element,layout,force,sequence))return true;
         var props=parts[0], mDefs;
         try{mDefs=props.qHyperCubeDef.qMeasures.map(function(m){return m&&m.qDef||{};});}catch(e){mDefs=null;}
-        return doPaint(self,$element,layout,mDefs,parts[1],props,current);
+        return checkSingle335(self,layout,props,parts[1],current).then(function(data){
+          if(!current()||arrivals.get(host)!==sequence)return true;
+          return doPaint(self,$element,layout,mDefs,data,props,current);
+        });
       });
     }
   };
@@ -6010,7 +6093,7 @@ define(["qlik"], function (qlik) {
       var trend = !grouped29 && dimCount === 1 && p.dimMode === "trend";
       var captionMode=/^(above|below)$/.test(p.mkpDimensionCaption)?p.mkpDimensionCaption:"";
       var inlineCaption=false;
-      var showRowTitle = p.showRowTitle !== false;
+      var showRowTitle = dimCount > 0 && p.showRowTitle !== false;
       var wrapTiles = p.wrapTiles === true;
       var align = /^(flex-start|center|flex-end)$/.test(p.align) ? p.align : "flex-start";
       var gap = safeNum(p.gap,0,60,8);
@@ -6060,7 +6143,7 @@ define(["qlik"], function (qlik) {
         return {
           label: label,zero33:cellNumber(valCell)===0,
           name33:px33(md.mkpName33,0),dim33:px33(md.mkpDim33,0),
-          cap33:dimCount&&!trend&&!grouped29?(md.mkpCaption33||captionMode):"",
+          cap33:dimCount&&!trend&&!grouped29?(md.mkpCaption33||captionMode):"",simpleTitle335:!dimCount&&!grouped29?md.mkpCaption33:"",
           visual:visuals28[i],amount:visuals28[i]?cellNumber(valCell):NaN,base:visuals28[i]?cellNumber(getAttr(attrCell,7)):NaN,
           previewCell:editing?valCell:null,previewAttrs:editing?attrCell:null,exprIcon:!!iconExpr.trim(),
           detailName:(measures.length>1||inlineCaption)&&dimCount&&!trend&&m.qFallbackTitle&&m.qFallbackTitle!==label?m.qFallbackTitle+" · "+label:label,
@@ -6348,7 +6431,7 @@ define(["qlik"], function (qlik) {
 
           var mainOverride33=dimCount&&!trend?t.dim33:t.name33;
           var labelPx33=mainOverride33||labelSize;
-          var labelHtml = showLabel && !(rowTitle33 && (!dimCount||trend))
+          var labelHtml = showLabel && t.simpleTitle335!=="hidden" && !(rowTitle33 && (!dimCount||trend))
             ? '<div class="mkb-label" style="font-size:' + labelPx33 + "px;color:" + nameColor + '"' + (p.mkpTooltipMode==="off"||advanced||t.tooltip?'':' title="' + esc(t.label) + '"') + '>' + esc(t.label) + "</div>" +
               (showSub && t.sub
                 ? '<div class="mkb-sub" style="font-size:' + (t.name33||Math.max(labelSize - 2, 8)) + "px;color:" + nameColor + '">' + esc(t.sub) + "</div>"
@@ -6365,7 +6448,7 @@ define(["qlik"], function (qlik) {
 
           var sparkHtml = t.series ? sparkSvg(t.series, sparkType, sparkHeight, sparkColor, sparkWidth) : "";
 
-          var content=labelOnTop?labelHtml+valueHtml:valueHtml+labelHtml,shownGoal=t.goal;
+          var content=(t.simpleTitle335==="above"||t.simpleTitle335!=="below"&&labelOnTop)?labelHtml+valueHtml:valueHtml+labelHtml,shownGoal=t.goal;
           if(t.visual){
             var vSize=/--mkp-value-size:(\d+)px;/g,vs,px=valueSize;
             while((vs=vSize.exec(s))!==null)px=Number(vs[1]);
@@ -6508,7 +6591,7 @@ define(["qlik"], function (qlik) {
             var diagnostics=dialog.querySelector(".mkb-diagnostics");
             if(diagnostics)diagnostics.open=true;
           }else{
-          draft=attachDraft(dialog,self,objectProps,measures,heb,change,editorPresent,p,all,dimCount,(rows[0]||[]).slice(dimCount));
+          draft=attachDraft(dialog,self,objectProps,measures,heb,change,editorPresent,p,all,dimCount,(rows[0]||[]).slice(dimCount),data.single335);
           setImportUI(dialog,self,objectProps,layout,editorPresent,heb,function(cmd,payload,labels){return draft&&draft.addImport32(cmd,payload,labels);},draft.current33);
           }
 
