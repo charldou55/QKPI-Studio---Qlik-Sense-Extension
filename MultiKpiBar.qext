@@ -1,8 +1,8 @@
 {
   "name": "QKPI Studio",
   "type": "visualization",
-  "description": "Customizable KPI cards, comparisons, targets and an integrated KPI Manager with 8,644 offline icons.",
-  "version": "3.3.6",
+  "description": "QKPI Studio · KPI Manager, offline icons, master items and responsive layouts",
+  "version": "3.4.3",
   "icon": "kpi",
   "author": "Custom",
   "preview": "",

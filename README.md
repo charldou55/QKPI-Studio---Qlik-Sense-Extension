@@ -2,11 +2,11 @@
 
 **Build richer KPI dashboards in Qlik Sense with one integrated KPI Manager.**
 
-MIT licensed · v3.3.6 · English & Hebrew (RTL) · Offline icon library
+MIT licensed · v3.4.3 · English & Hebrew (RTL) · Offline icon library
 
 QKPI Studio is an independent, open-source visualization extension for Qlik Sense Enterprise on Windows. It helps developers build compact, consistent, responsive KPI cards without having to configure a separate chart for every metric.
 
-[Download the installable QMC ZIP](dist/QKPI_Studio_3.3.6_QMC.zip) · [View license](LICENSE)
+[Download the installable QMC ZIP](dist/QKPI_Studio_3.4.3_QMC.zip) · [View license](LICENSE)
 
 ![QKPI Studio dashboard showing fictional sales KPIs and regional targets](docs/screenshots/dashboard.png)
 
@@ -25,6 +25,13 @@ QKPI Studio is an independent, open-source visualization extension for Qlik Sens
 | **Qlik integration** | Import supported master measures or measures from existing objects, and configure object-level filters. |
 | **Language** | English by default; Hebrew labels and RTL layout are supported. |
 
+## What's new in 3.4.3
+
+- Refreshes properties on every paint; concurrent identical-layout requests can share a pending read. No completed cache across paints, avoiding stale expression recalculation.
+- Linked visualization rendering falls back from effective properties to the verified master object without permitting edits to linked instances.
+- Retains the four-category KPI Manager, edit-only launch button, master measure expression insertion/linking and RTL improvements from 3.4.2.
+- All 8,644 offline icons and existing saved configurations remain supported. 25 automated suites and 3 Chromium smoke tests passed; real Qlik validation is required before production.
+
 ## What's new in 3.3.6
 
 - **8,644 offline icons**: all 1,549 existing icons plus 7,095 Tabler icons (5,719 outline and 1,376 filled), pinned to [Tabler Icons v3.61.0](https://github.com/tabler/tabler-icons/tree/v3.61.0).
@@ -32,7 +39,7 @@ QKPI Studio is an independent, open-source visualization extension for Qlik Sens
 - Backward compatible with existing saved icon keys, global defaults and per-measure icons. New dynamic icon keys include `tabler:home` and `tabler-filled:home`.
 - All 24 simulated regression suites passed, including tests of every icon key and the unified picker. Live Qlik testing is still required.
 
-Previous packages: [3.3.5](dist/QKPI_Studio_3.3.5_QMC.zip) and [3.3.3](dist/QKPI_Studio_3.3.3_QMC.zip).
+Previous packages: [3.3.6](dist/QKPI_Studio_3.3.6_QMC.zip), [3.3.5](dist/QKPI_Studio_3.3.5_QMC.zip) and [3.3.3](dist/QKPI_Studio_3.3.3_QMC.zip).
 
 ## What's new in 3.3.5
 
@@ -43,19 +50,19 @@ Previous packages: [3.3.5](dist/QKPI_Studio_3.3.5_QMC.zip) and [3.3.3](dist/QKPI
 
 ## KPI Manager
 
-The integrated editor includes measure settings, a card preview, secondary values, design, icons, tooltips, targets, rules, groups, dimensions, filters, imports and diagnostics.
+The integrated editor is organized into four categories and can be opened from the object in edit mode or from its properties. It includes measure settings, a card preview, secondary values, design, icons, tooltips, targets, rules, groups, dimensions, filters, imports and diagnostics.
 
 ![KPI Manager with measure editor and card preview using fictional revenue data](docs/screenshots/kpi-manager.png)
 
 ## Icon library
 
-Search by name, category, or collection and choose an icon for individual measures or as an object default. Lucide, Tabler outline, Tabler filled and classic are bundled locally. The screenshot below illustrates the earlier picker; the current version adds collection filters and more categories.
+Search by name, category, or collection and choose an icon for individual measures or as an object default. Lucide, Tabler outline, Tabler filled and classic are bundled locally. The screenshot below shows the current collection filters and search.
 
 ![Searchable icon library showing chart icons](docs/screenshots/icon-library.png)
 
 ## Quick start
 
-1. Download the [QMC ZIP](dist/QKPI_Studio_3.3.6_QMC.zip).
+1. Download the [QMC ZIP](dist/QKPI_Studio_3.4.3_QMC.zip).
 2. Import it into an isolated Qlik Sense DEV site's QMC.
 3. Add QKPI Studio from the extension list.
 4. Open **KPI Manager** from the object's properties and add a measure.
