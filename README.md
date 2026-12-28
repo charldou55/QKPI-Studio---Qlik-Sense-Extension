@@ -2,15 +2,15 @@
 
 **Build richer KPI dashboards in Qlik Sense with one integrated KPI Manager.**
 
-MIT licensed · v3.4.3 · English & Hebrew (RTL) · Offline icon library
+MIT licensed · v3.4.4 · English & Hebrew (RTL) · Offline icon library
 
 QKPI Studio is an independent, open-source visualization extension for Qlik Sense Enterprise on Windows. It helps developers build compact, consistent, responsive KPI cards without having to configure a separate chart for every metric.
 
-[Download the installable QMC ZIP](dist/QKPI_Studio_3.4.3_QMC.zip) · [View license](LICENSE)
+[Download the installable QMC ZIP](dist/QKPI_Studio_3.4.4_QMC.zip) · [View license](LICENSE)
 
 ![QKPI Studio dashboard showing fictional sales KPIs and regional targets](docs/screenshots/dashboard.png)
 
-*Screenshots are rendered from the actual extension code in a simulated Qlik session using entirely fictional data; they are not screenshots from a production environment.*
+*Screenshots illustrate the existing interface, rendered from version 3.4.3 in a simulated Qlik session using entirely fictional data; they are not screenshots from a production environment.*
 
 ## Why QKPI Studio?
 
@@ -24,6 +24,17 @@ QKPI Studio is an independent, open-source visualization extension for Qlik Sens
 | **Searchable icons** | Browse 8,644 local icons, with outline and filled collections and no remote CDN. |
 | **Qlik integration** | Import supported master measures or measures from existing objects, and configure object-level filters. |
 | **Language** | English by default; Hebrew labels and RTL layout are supported. |
+
+## What's new in 3.4.4
+
+- Checks effective linked-master column identities and the master object identity before reusing settings.
+- Keeps linked secondary values and targets when the formula editor is empty; unlinking is explicit, or a non-empty local formula replaces the link.
+- Rechecks linked status when saving and disables editing for objects whose identity cannot be verified.
+- New charts default to Automatic direction (Hebrew → RTL); explicit direction overrides are retained and the editor grid and preview follow the card.
+- Disables unavailable value settings for objects without measures and hides editing controls during print/export.
+- 26 Node regression suites passed with mocked Qlik models. Real Qlik DEV validation remains required.
+
+[Previous version 3.4.3](dist/QKPI_Studio_3.4.3_QMC.zip).
 
 ## What's new in 3.4.3
 
@@ -56,13 +67,13 @@ The integrated editor is organized into four categories and can be opened from t
 
 ## Icon library
 
-Search by name, category, or collection and choose an icon for individual measures or as an object default. Lucide, Tabler outline, Tabler filled and classic are bundled locally. The screenshot below shows the current collection filters and search.
+Search by name, category, or collection and choose an icon for individual measures or as an object default. Lucide, Tabler outline, Tabler filled and classic are bundled locally. The screenshot below shows the collection filters and search.
 
 ![Searchable icon library showing chart icons](docs/screenshots/icon-library.png)
 
 ## Quick start
 
-1. Download the [QMC ZIP](dist/QKPI_Studio_3.4.3_QMC.zip).
+1. Download the [QMC ZIP](dist/QKPI_Studio_3.4.4_QMC.zip).
 2. Import it into an isolated Qlik Sense DEV site's QMC.
 3. Add QKPI Studio from the extension list.
 4. Open **KPI Manager** from the object's properties and add a measure.
